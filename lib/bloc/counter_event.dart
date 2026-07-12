@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 /// Base type for all counter actions.
 ///
 /// A sealed event hierarchy lets the bloc know the complete set of actions this
@@ -11,11 +9,9 @@ class IncrementEvent extends CounterEvent {}
 
 /// User intent to decrease the counter value by one.
 ///
-/// The [context] is used by this learning app to show a SnackBar when the value
-/// is already zero. In larger apps, UI feedback is usually emitted separately
-/// from business state to keep the bloc independent from Flutter widgets.
+/// This event carries no BuildContext. The bloc only decides the next
+/// CounterState, and the page listens to that state for UI feedback such as
+/// SnackBars.
 class DecrementEvent extends CounterEvent {
-  final BuildContext context;
-
-  DecrementEvent({required this.context});
+  DecrementEvent();
 }

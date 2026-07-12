@@ -7,8 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Screen that connects the counter UI with [CounterBloc].
 ///
 /// The page owns a single bloc instance and dispatches user actions from the
-/// floating action buttons. [BlocBuilder] rebuilds only the counter text when
-/// the bloc emits a new state.
+/// floating action buttons. [BlocConsumer] keeps rendering and side effects in
+/// the UI layer: the builder draws the counter value, while the listener shows
+/// SnackBars for one-time messages emitted by the bloc.
 class CounterPage extends StatefulWidget {
   const CounterPage({super.key});
 
@@ -17,6 +18,8 @@ class CounterPage extends StatefulWidget {
 }
 
 class _CounterPageState extends State<CounterPage> {
+  // This page creates the bloc directly, so it also passes the same instance to
+  // BlocConsumer and closes it in dispose.
   final counterBloc = CounterBloc();
 
   @override
@@ -38,8 +41,21 @@ class _CounterPageState extends State<CounterPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text('You have pushed the button this many times:'),
-            BlocBuilder<CounterBloc, CounterState>(
+            BlocConsumer<CounterBloc, CounterState>(
               bloc: counterBloc,
+              listener: (context, state) {
+                if (state.message != null) {
+                  // SnackBars are UI side effects, so they live in the
+                  // listener instead of inside CounterBloc.
+                  ScaffoldMessenger.of(context).clearSnackBars();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.message!),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                }
+              },
               builder: (context, state) {
                 return Text(
                   state.counter.toString(),
@@ -55,7 +71,8 @@ class _CounterPageState extends State<CounterPage> {
         children: [
           FloatingActionButton(
             onPressed: () {
-              // Dispatch an event; the bloc decides how the state changes.
+              // Send the user's intent to the bloc; the bloc decides the next
+              // state.
               counterBloc.add(IncrementEvent());
             },
             tooltip: 'Increment',
@@ -64,7 +81,7 @@ class _CounterPageState extends State<CounterPage> {
           const SizedBox(width: 16),
           FloatingActionButton(
             onPressed: () {
-              counterBloc.add(DecrementEvent(context: context));
+              counterBloc.add(DecrementEvent());
             },
             tooltip: 'Decrement',
             child: const Icon(Icons.remove),

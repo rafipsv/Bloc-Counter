@@ -1,9 +1,14 @@
 /// Immutable snapshot of the counter feature.
 ///
 /// Every emitted state represents the complete data needed by the UI at that
-/// moment. For this app, that data is only the current counter value.
+/// moment. [counter] is the value to render, and [message] is an optional
+/// one-time UI message that the page can show from a Bloc listener.
 class CounterState {
+  /// Current counter value shown on the page.
   final int counter;
 
-  CounterState({required this.counter});
+  /// Optional feedback for UI-only side effects, such as a SnackBar.
+  final String? message;
+
+  CounterState({required this.counter, this.message});
 }
